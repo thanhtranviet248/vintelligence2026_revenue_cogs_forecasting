@@ -1,150 +1,150 @@
-# Dự báo Revenue và COGS theo ngày
+# Daily Revenue and COGS forecasting
 
-Dự báo **Revenue** và **COGS** cấp công ty cho từng ngày trong 548 ngày, từ 2023-01-01 đến 2024-07-01, dựa trên lịch sử 2012-07-04 → 2022-12-31 (3.833 ngày).
+Company-level forecast of **Revenue** and **COGS** for each of 548 days, from 2023-01-01 to 2024-07-01, based on history from 2012-07-04 to 2022-12-31 (3,833 days).
 
-Toàn bộ pipeline gồm 4 bước chạy tuần tự. Kết quả cuối là file nộp [submission/submission.csv](submission/submission.csv) và một báo cáo HTML tương tác [reports/pipeline_report.html](reports/pipeline_report.html) trình bày mọi bước, từ bài toán đến giới hạn của mô hình.
+The pipeline has 4 steps that run in sequence. The final results are the submission file [submission/submission.csv](submission/submission.csv) and an interactive HTML report, [reports/pipeline_report.html](reports/pipeline_report.html), which covers every step from the problem statement to the limits of the model.
 
-## Kết quả chính
+## Key results
 
-| Hạng mục | Giá trị |
+| Item | Value |
 |---|---|
-| Mô hình cuối cho Revenue | `ens_top3`: trung bình của 3 mô hình hybrid (XGBoost, LightGBM, LightGBM bottom-up theo danh mục) |
-| Mô hình cuối cho COGS | Dự báo Revenue × dự báo tỷ lệ COGS/Revenue |
-| nRMSE trên cross-validation (F1, F2, F4) | 0,252 |
-| nRMSE trên hold-out (2021-07-02 → 2022-12-31) | 0,248 |
-| MAPE trên hold-out | 19,1% |
-| Sai lệch tổng theo tháng trên hold-out (WAPE tháng) | 7,4% |
-| Benchmark "lặp lại năm trước" trên hold-out | nRMSE 0,356 |
+| Final Revenue model | `ens_top3`: average of 3 hybrid models (XGBoost, LightGBM, bottom-up LightGBM by category) |
+| Final COGS model | Revenue forecast × forecast of the COGS/Revenue ratio |
+| nRMSE in cross-validation (F1, F2, F4) | 0.252 |
+| nRMSE on the holdout (2021-07-02 → 2022-12-31) | 0.248 |
+| MAPE on the holdout | 19.1% |
+| Error of monthly totals on the holdout (monthly WAPE) | 7.4% |
+| "Repeat last year" benchmark on the holdout | nRMSE 0.356 |
 
-nRMSE = RMSE ÷ trung bình giá trị thực tế.
+nRMSE = RMSE ÷ mean of the actual values.
 
-## Phương pháp
+## Method
 
-- **Chỉ dùng thông tin biết trước.** Tầm dự báo dài 548 ngày nên không dùng biến trễ (lag). Cả 34 đặc trưng đều tính được từ lịch: ngày/tuần/tháng, vị trí trong tháng, Tết và ngày lễ, lịch khuyến mãi được chiếu ra tương lai.
-- **Mô hình hybrid: mức nền năm × hình dạng trong năm.** Mức nền năm được ngoại suy riêng; mô hình cây học chỉ số hình dạng (doanh thu ÷ mức nền).
-- **17 mô hình ứng viên** thuộc 5 nhóm: benchmark, chuỗi thời gian (ETS, SARIMAX, Prophet), ML trực tiếp, hybrid (ridge, LightGBM, XGBoost, CatBoost, MLP, bottom-up theo danh mục) và ensemble.
-- **Kiểm định rolling-origin**, mỗi fold dự báo đúng 548 ngày như bài toán thật:
+- **Only information known in advance.** The horizon is 548 days, so no lag features are used. All 34 features can be computed from the calendar: day/week/month, position in the month, Tet (Lunar New Year) and public holidays, and the promotion calendar projected into the future.
+- **Hybrid model: yearly base level × within-year shape.** The yearly base level is extrapolated separately; tree models learn the shape index (revenue ÷ base level).
+- **17 candidate models** in 5 groups: benchmarks, time series (ETS, SARIMAX, Prophet), direct ML, hybrid (ridge, LightGBM, XGBoost, CatBoost, MLP, bottom-up by category) and ensembles.
+- **Rolling-origin validation**, where each fold forecasts exactly 548 days, as in the real task:
 
-| Fold | Mốc dự báo | Vai trò |
+| Fold | Forecast origin | Role |
 |---|---|---|
-| F1 | 2015-12-31 | Chọn mô hình |
-| F2 | 2017-06-30 | Chọn mô hình |
-| F3 | 2018-12-31 | Chỉ báo cáo (chứa điểm gãy cấu trúc 2019) |
-| F4 | 2019-12-31 | Chọn mô hình |
-| HOLDOUT | 2021-07-01 | Đánh giá cuối, không dùng để chọn hay tinh chỉnh |
+| F1 | 2015-12-31 | Model selection |
+| F2 | 2017-06-30 | Model selection |
+| F3 | 2018-12-31 | Reported only (contains the 2019 structural break) |
+| F4 | 2019-12-31 | Model selection |
+| HOLDOUT | 2021-07-01 | Final evaluation, not used for selection or tuning |
 
-## Cấu trúc thư mục
+## Folder structure
 
 ```
 .
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
-├── data/          Dữ liệu đầu vào (không sửa)
-├── script/        Mã nguồn pipeline
-├── outputs/       Kết quả trung gian do script sinh ra
-├── reports/       Báo cáo HTML
-└── submission/    File nộp
+├── data/          Input data (do not edit)
+├── script/        Pipeline source code
+├── outputs/       Intermediate results written by the scripts
+├── reports/       HTML report
+└── submission/    Submission file
 ```
 
-### `data/` — dữ liệu đầu vào
+### `data/`: input data
 
-| File | Nội dung | Số dòng |
+| File | Contents | Rows |
 |---|---|---|
-| [sales.csv](data/sales.csv) | **Biến mục tiêu**: Date, Revenue, COGS theo ngày | 3.833 |
-| [orders.csv](data/orders.csv) | Đơn hàng | 646.945 |
-| [order_items.csv](data/order_items.csv) | Dòng sản phẩm trong đơn | 714.669 |
-| [payments.csv](data/payments.csv) | Thanh toán | 646.945 |
-| [shipments.csv](data/shipments.csv) | Giao hàng | 566.067 |
-| [returns.csv](data/returns.csv) | Trả hàng | 39.939 |
-| [reviews.csv](data/reviews.csv) | Đánh giá | 113.551 |
-| [customers.csv](data/customers.csv) | Khách hàng | 121.930 |
-| [products.csv](data/products.csv) | Sản phẩm và danh mục | 2.412 |
-| [geography.csv](data/geography.csv) | Địa lý | 39.948 |
-| [inventory.csv](data/inventory.csv) | Tồn kho theo kỳ chốt | 60.247 |
-| [promotions.csv](data/promotions.csv) | Lịch chương trình khuyến mãi | 49 |
-| [web_traffic.csv](data/web_traffic.csv) | Lượt truy cập web theo ngày | 3.652 |
+| [sales.csv](data/sales.csv) | **Target variables**: Date, Revenue, COGS by day | 3,833 |
+| [orders.csv](data/orders.csv) | Orders | 646,945 |
+| [order_items.csv](data/order_items.csv) | Product lines within orders | 714,669 |
+| [payments.csv](data/payments.csv) | Payments | 646,945 |
+| [shipments.csv](data/shipments.csv) | Shipments | 566,067 |
+| [returns.csv](data/returns.csv) | Returns | 39,939 |
+| [reviews.csv](data/reviews.csv) | Reviews | 113,551 |
+| [customers.csv](data/customers.csv) | Customers | 121,930 |
+| [products.csv](data/products.csv) | Products and categories | 2,412 |
+| [geography.csv](data/geography.csv) | Geography | 39,948 |
+| [inventory.csv](data/inventory.csv) | Inventory by snapshot period | 60,247 |
+| [promotions.csv](data/promotions.csv) | Promotion calendar | 50 |
+| [web_traffic.csv](data/web_traffic.csv) | Daily web traffic | 3,652 |
 
-Mô hình chỉ dùng trực tiếp `sales.csv`, `promotions.csv` và doanh thu theo danh mục (tổng hợp từ `orders`, `order_items`, `products`). Các bảng còn lại phục vụ EDA.
+The models directly use only `sales.csv`, `promotions.csv` and revenue by category (aggregated from `orders`, `order_items` and `products`). The other tables are used for EDA.
 
-### `script/` — mã nguồn
+### `script/`: source code
 
-| File | Vai trò |
+| File | Role |
 |---|---|
-| [01_eda.py](script/01_eda.py) | Bước 1: đọc và đối soát dữ liệu, phân tích xu hướng, mùa vụ, Tết, khuyến mãi, danh mục |
-| [02_backtest.py](script/02_backtest.py) | Bước 2: huấn luyện 17 mô hình trên 5 fold, chấm điểm, chọn mô hình |
-| [03_final_forecast.py](script/03_final_forecast.py) | Bước 3: huấn luyện lại trên toàn bộ dữ liệu, dự báo, tạo file nộp và dữ liệu giải thích mô hình |
-| [04_report.py](script/04_report.py) | Bước 4: dựng báo cáo HTML 10 trang từ kết quả của ba bước trên |
-| [common.py](script/common.py) | Dùng chung: đường dẫn, đọc dữ liệu, tạo đặc trưng, thước đo, bảng màu |
-| [models.py](script/models.py) | Định nghĩa các mô hình và hàm `run_all` chạy tất cả trên một fold |
-| [report.py](script/report.py) | Bộ dựng HTML: CSS, phân trang, bảng, thẻ số liệu, bố cục biểu đồ Plotly |
+| [01_eda.py](script/01_eda.py) | Step 1: load and reconcile the data; analyse trend, seasonality, Tet, promotions and categories |
+| [02_backtest.py](script/02_backtest.py) | Step 2: train 17 models on 5 folds, score them and select the model |
+| [03_final_forecast.py](script/03_final_forecast.py) | Step 3: retrain on all data, forecast, and write the submission file and the model explanation data |
+| [04_report.py](script/04_report.py) | Step 4: build the 10-page HTML report from the results of the three steps above |
+| [common.py](script/common.py) | Shared code: paths, data loading, feature creation, metrics, colour palette |
+| [models.py](script/models.py) | Model definitions and `run_all`, which runs all of them on one fold |
+| [report.py](script/report.py) | HTML builder: CSS, paging, tables, metric tiles, Plotly chart layout |
 
-### `outputs/` — kết quả trung gian
+### `outputs/`: intermediate results
 
-| File | Sinh bởi | Nội dung |
+| File | Written by | Contents |
 |---|---|---|
-| [eda_facts.json](outputs/eda_facts.json) | 01 | Các con số EDA |
-| [eda_sections.json](outputs/eda_sections.json) | 01 | Nội dung HTML các mục EDA, dùng cho báo cáo |
-| [category_daily.csv](outputs/category_daily.csv) | 01 | Revenue và COGS theo ngày × danh mục |
-| [backtest_metrics.csv](outputs/backtest_metrics.csv) | 02 | Thước đo cho từng biến mục tiêu × mô hình × cách tính mức nền × fold |
-| [lgb_tuning.csv](outputs/lgb_tuning.csv) | 02 | Kết quả lưới tham số LightGBM |
-| [model_selection.json](outputs/model_selection.json) | 02 | Mô hình được chọn, xếp hạng, ensemble, chiến lược COGS |
-| [preds/](outputs/preds/) | 02 | `{Revenue,COGS,Ratio}_{fold}.csv`: giá trị thực tế và dự báo của mọi mô hình; `_raw.pkl`: cache cho `--reuse` |
-| [final_forecast.csv](outputs/final_forecast.csv) | 03 | Dự báo cuối, các mô hình thành viên, mức nền, dải 80% |
-| [explain_importance.csv](outputs/explain_importance.csv) | 03 | Độ quan trọng của đặc trưng (gain, TreeSHAP, hoán vị) |
-| [explain_dependence.csv](outputs/explain_dependence.csv) | 03 | Đóng góp TreeSHAP theo giá trị đặc trưng |
-| [explain_shap_forecast.csv](outputs/explain_shap_forecast.csv) | 03 | Đóng góp TreeSHAP trên kỳ dự báo |
-| [explain_components.csv](outputs/explain_components.csv) | 03 | Phân rã dự báo theo nhóm yếu tố mùa vụ |
-| [explain_levels.csv](outputs/explain_levels.csv) | 03 | Mức nền theo năm của từng biến mục tiêu |
-| [explain_coefs.csv](outputs/explain_coefs.csv) | 03 | Hệ số mô hình log-tuyến tính (khuyến mãi, đầu/cuối tháng) |
+| [eda_facts.json](outputs/eda_facts.json) | 01 | EDA figures |
+| [eda_sections.json](outputs/eda_sections.json) | 01 | HTML content of the EDA sections, used by the report |
+| [category_daily.csv](outputs/category_daily.csv) | 01 | Revenue and COGS by day × category |
+| [backtest_metrics.csv](outputs/backtest_metrics.csv) | 02 | Metrics for each target × model × base-level method × fold |
+| [lgb_tuning.csv](outputs/lgb_tuning.csv) | 02 | LightGBM parameter grid results |
+| [model_selection.json](outputs/model_selection.json) | 02 | Selected model, ranking, ensemble, COGS strategy |
+| [preds/](outputs/preds/) | 02 | `{Revenue,COGS,Ratio}_{fold}.csv`: actuals and the forecasts of every model; `_raw.pkl`: cache for `--reuse` |
+| [final_forecast.csv](outputs/final_forecast.csv) | 03 | Final forecast, member models, base level, 80% band |
+| [explain_importance.csv](outputs/explain_importance.csv) | 03 | Feature importance (gain, TreeSHAP, permutation) |
+| [explain_dependence.csv](outputs/explain_dependence.csv) | 03 | TreeSHAP contribution by feature value |
+| [explain_shap_forecast.csv](outputs/explain_shap_forecast.csv) | 03 | TreeSHAP contributions over the forecast period |
+| [explain_components.csv](outputs/explain_components.csv) | 03 | Forecast decomposed by group of seasonal factors |
+| [explain_levels.csv](outputs/explain_levels.csv) | 03 | Yearly base level of each target |
+| [explain_coefs.csv](outputs/explain_coefs.csv) | 03 | Log-linear model coefficients (promotions, start/end of month) |
 
-### `reports/` và `submission/`
+### `reports/` and `submission/`
 
-| File | Nội dung |
+| File | Contents |
 |---|---|
-| [reports/pipeline_report.html](reports/pipeline_report.html) | Báo cáo tương tác 10 trang, tự chứa (mở trực tiếp bằng trình duyệt, không cần mạng) |
-| [submission/sample_submission.csv](submission/sample_submission.csv) | File mẫu của đề bài |
-| [submission/submission.csv](submission/submission.csv) | **File nộp**: 548 dòng, cột Date, Revenue, COGS |
+| [reports/pipeline_report.html](reports/pipeline_report.html) | Self-contained 10-page interactive report (open it directly in a browser, no network needed) |
+| [submission/sample_submission.csv](submission/sample_submission.csv) | Sample file supplied with the task |
+| [submission/submission.csv](submission/submission.csv) | **Submission file**: 548 rows with columns Date, Revenue, COGS |
 
-## Cách chạy
+## How to run
 
-Yêu cầu Python 3.12.
+Requires Python 3.12.
 
 ```bash
 pip install -r requirements.txt
 
 cd script
-python 01_eda.py              # vài chục giây
-python 02_backtest.py         # lâu nhất: huấn luyện mọi mô hình trên 5 fold
+python 01_eda.py              # tens of seconds
+python 02_backtest.py         # slowest step: trains every model on 5 folds
 python 03_final_forecast.py
-python 04_report.py           # ghi reports/pipeline_report.html
+python 04_report.py           # writes reports/pipeline_report.html
 ```
 
-- Phải chạy đúng thứ tự: mỗi bước đọc kết quả của bước trước trong `outputs/`.
-- `python 02_backtest.py --reuse` chọn lại mô hình từ `outputs/preds/_raw.pkl` mà không huấn luyện lại.
-- Chỉ sửa nội dung hay giao diện báo cáo thì chỉ cần chạy lại `04_report.py`.
-- Trên Windows, nếu console báo lỗi mã hoá khi in tiếng Việt, đặt `PYTHONIOENCODING=utf-8` trước khi chạy.
+- Run the steps in this order: each one reads the previous steps' results from `outputs/`.
+- `python 02_backtest.py --reuse` repeats model selection from `outputs/preds/_raw.pkl` without retraining.
+- If you change only the text or look of the report, rerun just `04_report.py`.
+- On Windows, if the console reports an encoding error when printing special characters, set `PYTHONIOENCODING=utf-8` before running.
 
-## Báo cáo
+## Report
 
-[pipeline_report.html](reports/pipeline_report.html) gồm 10 trang, chuyển trang bằng thanh bên hoặc phím ← →:
+[pipeline_report.html](reports/pipeline_report.html) has 10 pages. Move between them with the sidebar or the ← → keys:
 
-1. Tóm tắt điều hành
-2. Bài toán
-3. Dữ liệu và EDA
-4. Chiến lược mô hình
-5. Chia dữ liệu
+1. Executive summary
+2. Problem
+3. Data & EDA
+4. Modelling strategy
+5. Data split
 6. Feature Engineering
-7. Mô hình và kết quả
-8. Giải thích mô hình
-9. Mô hình cuối và dự báo
-10. Giới hạn và lưu ý
+7. Models & results
+8. Model explainability
+9. Final model & forecast
+10. Limitations & notes
 
-## Giới hạn cần biết
+## Limits to know about
 
-- Sai số ngày còn lớn (MAPE hold-out 19,1%); dự báo đáng tin hơn ở mức tổng tháng (lệch khoảng 7,4%). Trên hold-out mô hình dự báo thấp hơn thực tế 6,2%.
-- Mức nền năm 2023–2024 là ngoại suy; một điểm gãy cấu trúc như năm 2019 sẽ không được dự báo trước.
-- Lịch khuyến mãi tương lai là giả định chiếu từ các chương trình đã lặp lại trong quá khứ.
-- Dải 80% là dải thực nghiệm từ sai số backtest, không phải khoảng tin cậy thống kê.
+- Daily error is still large (holdout MAPE 19.1%); the forecast is more reliable for monthly totals (off by about 7.4%). On the holdout the model forecast 6.2% below the actual values.
+- The 2023–2024 base level is an extrapolation; a structural break like the one in 2019 would not be predicted.
+- The future promotion calendar is an assumption, projected from programmes that recurred in the past.
+- The 80% band is an empirical band from backtest errors, not a statistical confidence interval.
 
-Chi tiết ở trang 10 của báo cáo.
+See page 10 of the report for details.

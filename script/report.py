@@ -202,15 +202,15 @@ def paged(title: str, subtitle: str, pages: list[dict]) -> str:
         if len(secs) > 1:
             sub = '<div class="subnav">' + "".join(f'<a href="#{p["id"]}/{a}">{h}</a>' for a, h, _ in secs) + "</div>"
         body = "".join('<div class="sec">' + (f'<h2 id="{p["id"]}--{a}">{h}</h2>' if h else "") + b + "</div>" for a, h, b in secs)
-        prev = (f'<a href="#{pages[i - 2]["id"]}"><small>← Trang {i - 1}</small>{pages[i - 2]["nav"]}</a>' if i > 1 else "<span></span>")
-        nxt = (f'<a href="#{pages[i]["id"]}" style="text-align:right"><small>Trang {i + 1} →</small>{pages[i]["nav"]}</a>' if i < n else "<span></span>")
-        out.append(f'<section class="page" id="p-{p["id"]}"><header class="hero"><div class="crumb">Trang {i} / {n}</div>'
+        prev = (f'<a href="#{pages[i - 2]["id"]}"><small>← Page {i - 1}</small>{pages[i - 2]["nav"]}</a>' if i > 1 else "<span></span>")
+        nxt = (f'<a href="#{pages[i]["id"]}" style="text-align:right"><small>Page {i + 1} →</small>{pages[i]["nav"]}</a>' if i < n else "<span></span>")
+        out.append(f'<section class="page" id="p-{p["id"]}"><header class="hero"><div class="crumb">Page {i} / {n}</div>'
                    f'<h1>{p["title"]}</h1><p class="lead">{p["lead"]}</p></header>'
                    f'{sub}{body}<div class="pager">{prev}{nxt}</div></section>')
-    return (f'<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">'
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>'
             f'<style>{CSS}</style><script>{get_plotlyjs()}</script></head><body data-title="{html.escape(title)}">'
             f'<div class="bar"><i></i></div><aside class="side"><div class="brand">{title}</div><div class="sub">{subtitle}</div>'
-            f'<div class="cap">Nội dung</div>{side}'
-            f'<div class="hint">Phím <kbd>←</kbd> <kbd>→</kbd> để chuyển trang</div></aside>'
+            f'<div class="cap">Contents</div>{side}'
+            f'<div class="hint">Press <kbd>←</kbd> <kbd>→</kbd> to switch pages</div></aside>'
             f'<div class="main"><div class="wrap">{"".join(out)}</div></div><script>{JS}</script></body></html>')

@@ -154,17 +154,17 @@ TREE_FEATURES = [
 ] + [f"promo_{k}{s}" for k in PROMO_KEYS.values() for s in ("", "_day", "_left")]
 
 FEATURE_LABELS = {
-    "odd_year": "Năm lẻ / chẵn", "month": "Tháng", "day": "Ngày trong tháng", "dow": "Thứ trong tuần",
-    "doy": "Ngày trong năm", "weekofyear": "Tuần trong năm", "days_in_month": "Số ngày của tháng",
-    "days_to_month_end": "Số ngày đến cuối tháng", "month_edge": "Vị trí quanh ranh giới tháng",
-    "month_pos": "Vị trí tương đối trong tháng", "tet_delta": "Khoảng cách tới Tết",
-    "tet_week": "Tuần Tết", "is_holiday": "Ngày lễ cố định", "is_double_day": "Ngày đôi (9.9, 11.11…)",
-    "promo_discount_pct": "Mức giảm giá đang chạy (%)", "promo_n_active": "Số chương trình KM đang chạy",
+    "odd_year": "Odd / even year", "month": "Month", "day": "Day of month", "dow": "Day of week",
+    "doy": "Day of year", "weekofyear": "Week of year", "days_in_month": "Days in month",
+    "days_to_month_end": "Days to month end", "month_edge": "Position around month boundary",
+    "month_pos": "Relative position in month", "tet_delta": "Distance to Tet",
+    "tet_week": "Tet week", "is_holiday": "Fixed-date holiday", "is_double_day": "Double day (9.9, 11.11…)",
+    "promo_discount_pct": "Active discount (%)", "promo_n_active": "Number of active promos",
 }
 for _stem, _k in PROMO_KEYS.items():
-    FEATURE_LABELS[f"promo_{_k}"] = f"KM {_stem}: đang chạy"
-    FEATURE_LABELS[f"promo_{_k}_day"] = f"KM {_stem}: ngày thứ mấy"
-    FEATURE_LABELS[f"promo_{_k}_left"] = f"KM {_stem}: còn mấy ngày"
+    FEATURE_LABELS[f"promo_{_k}"] = f"Promo {_stem}: active"
+    FEATURE_LABELS[f"promo_{_k}_day"] = f"Promo {_stem}: day number"
+    FEATURE_LABELS[f"promo_{_k}_left"] = f"Promo {_stem}: days left"
 
 
 def design_matrix(f: pd.DataFrame) -> pd.DataFrame:

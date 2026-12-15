@@ -1,4 +1,4 @@
-Date,level_log,Mùa vụ năm (Fourier + tháng),Vị trí trong tháng,Thứ trong tuần,Khuyến mãi,Tết & ngày lễ,period
+Date,level_log,Annual seasonality (Fourier + month),Position in month,Day of week,Promotions,Tet & holidays,period
 2012-07-04,14.918538470746219,0.3025318563993371,-0.18424641305439537,0.02738011570666648,0.0,0.0,history
 2012-07-05,14.918538470746219,0.3008938685402257,-0.11148921787544247,-0.006641261859078665,0.0,0.0,history
 2012-07-06,14.918538470746219,0.29949574212273067,-0.051044506445789034,-0.09480100243851787,0.0,0.0,history

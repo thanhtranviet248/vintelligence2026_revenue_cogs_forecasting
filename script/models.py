@@ -146,11 +146,11 @@ class LevelModel:
     def components(self, idx) -> pd.DataFrame:
         """Additive (log-scale) contribution of each group of seasonal terms."""
         groups = {
-            "Mùa vụ năm (Fourier + tháng)": lambda c: c.startswith("fy_") or c.startswith("m_"),
-            "Vị trí trong tháng": lambda c: c.startswith("edge_") or c == "month_pos",
-            "Thứ trong tuần": lambda c: c.startswith("dow_"),
-            "Khuyến mãi": lambda c: c.startswith("promo_"),
-            "Tết & ngày lễ": lambda c: c.startswith("tet_") or c in ("is_holiday", "is_double_day"),
+            "Annual seasonality (Fourier + month)": lambda c: c.startswith("fy_") or c.startswith("m_"),
+            "Position in month": lambda c: c.startswith("edge_") or c == "month_pos",
+            "Day of week": lambda c: c.startswith("dow_"),
+            "Promotions": lambda c: c.startswith("promo_"),
+            "Tet & holidays": lambda c: c.startswith("tet_") or c in ("is_holiday", "is_double_day"),
         }
         out = pd.DataFrame(index=idx)
         for g, f in groups.items():
@@ -422,26 +422,26 @@ def run_all(y: pd.Series, F: pd.DataFrame, test_index, cat: pd.DataFrame | None 
 
 
 MODEL_LABELS = {
-    "naive_1y": "Naive: cùng ngày năm trước",
-    "naive_2y": "Naive: cùng ngày 2 năm trước (cùng chẵn/lẻ)",
-    "ma_index": "Trung bình trượt 365 ngày × chỉ số mùa vụ",
-    "ets_monthly": "ETS (Holt-Winters) theo tháng × hồ sơ trong tháng",
-    "prophet": "Prophet (mùa vụ nhân + biến khuyến mãi)",
-    "sarimax": "SARIMAX: hồi quy động + sai số ARIMA(1,1,1)",
-    "lgb_direct": "LightGBM trực tiếp (không tách mức nền)",
-    "ridge": "Hồi quy log-tuyến tính (Fourier + lịch + KM)",
-    "lgb": "Hybrid: mức nền × LightGBM",
-    "lgb_w": "Hybrid: mức nền × LightGBM (ưu tiên dữ liệu gần)",
-    "xgb": "Hybrid: mức nền × XGBoost",
-    "cat": "Hybrid: mức nền × CatBoost",
-    "mlp": "Hybrid: mức nền × MLP (deep learning)",
-    "lgb_cat": "Hybrid theo danh mục, cộng lại (bottom-up)",
-    "ens_top3": "Ensemble: trung bình 3 mô hình tốt nhất theo CV",
-    "ens_top3_w": "Ensemble: 3 mô hình tốt nhất, trọng số 1/sai số",
-    "ens_hybrid": "Ensemble: trung bình mọi mô hình hybrid",
-    "via_ratio": "COGS = Revenue dự báo × tỷ lệ COGS/Revenue dự báo",
+    "naive_1y": "Naive: same day last year",
+    "naive_2y": "Naive: same day 2 years ago (same parity)",
+    "ma_index": "365-day moving average × seasonal index",
+    "ets_monthly": "ETS (Holt-Winters) monthly × within-month profile",
+    "prophet": "Prophet (multiplicative seasonality + promo regressors)",
+    "sarimax": "SARIMAX: dynamic regression + ARIMA(1,1,1) errors",
+    "lgb_direct": "LightGBM direct (no level split)",
+    "ridge": "Log-linear regression (Fourier + calendar + promos)",
+    "lgb": "Hybrid: base level × LightGBM",
+    "lgb_w": "Hybrid: base level × LightGBM (recent data weighted)",
+    "xgb": "Hybrid: base level × XGBoost",
+    "cat": "Hybrid: base level × CatBoost",
+    "mlp": "Hybrid: base level × MLP (deep learning)",
+    "lgb_cat": "Hybrid by category, summed (bottom-up)",
+    "ens_top3": "Ensemble: mean of the top 3 models by CV",
+    "ens_top3_w": "Ensemble: top 3 models, 1/error weights",
+    "ens_hybrid": "Ensemble: mean of all hybrid models",
+    "via_ratio": "COGS = forecast Revenue × forecast COGS/Revenue ratio",
 }
 LEVEL_LABELS = {
-    "last": "Mức của năm gần nhất", "mean2": "Trung bình 2 năm gần nhất",
-    "ses": "San bằng mũ (α = 0.6)", "damped": "Xu hướng tắt dần (φ = 0.5)",
+    "last": "Last year's level", "mean2": "Mean of the last 2 years",
+    "ses": "Exponential smoothing (α = 0.6)", "damped": "Damped trend (φ = 0.5)",
 }

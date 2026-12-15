@@ -1,4 +1,4 @@
-# Python 3.12 — phiên bản đã dùng để tạo kết quả hiện tại
+# Python 3.12 — versions used to produce the current results
 numpy==2.4.6
 pandas==2.3.3
 joblib==1.5.3

@@ -4,13 +4,13 @@ __pycache__/
 .venv/
 venv/
 
-# Log huấn luyện tự sinh
+# Auto-generated training logs
 catboost_info/
 
-# Cache dự báo thô của 02_backtest.py (tái tạo được)
+# Raw forecast cache of 02_backtest.py (reproducible)
 outputs/preds/_raw.pkl
 
-# IDE / hệ điều hành
+# IDE / operating system
 .vscode/
 .idea/
 .DS_Store

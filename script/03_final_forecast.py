@@ -153,18 +153,18 @@ def main():
     # grouped view: correlated calendar features share credit, so also report by group
     def group_of(f):
         if f.startswith("promo_"):
-            return "Khuyến mãi"
+            return "Promotions"
         if f in ("day", "days_in_month", "days_to_month_end", "month_edge", "month_pos"):
-            return "Vị trí trong tháng"
-        # tet_delta moves with day-of-year (Tết only shifts ~±15 days), so the trees use it as a
+            return "Position in month"
+        # tet_delta moves with day-of-year (Tet only shifts ~±15 days), so the trees use it as a
         # second "position in the year" axis; it is grouped with seasonality, not with holidays.
         if f in ("month", "doy", "weekofyear", "tet_delta"):
-            return "Mùa vụ trong năm (gồm khoảng cách tới Tết)"
+            return "Time of year (incl. distance to Tet)"
         if f == "odd_year":
-            return "Năm chẵn / lẻ"
+            return "Even / odd year"
         if f == "dow":
-            return "Thứ trong tuần"
-        return "Tết & ngày lễ"
+            return "Day of week"
+        return "Tet & holidays"
     imp["group"] = imp["feature"].map(group_of)
     gperm = {}
     for g, d in imp.groupby("group"):
