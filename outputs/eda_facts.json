@@ -1,0 +1,182 @@
+{
+  "reconcile_max_abs_diff": {
+    "revenue": 1.862645149230957e-09,
+    "cogs": 0.00499926891643554
+  },
+  "drop_2019": -0.3855534060601422,
+  "orders_drop_2019": -0.40151057401812684,
+  "aov_cagr": 0.04659641306872353,
+  "level_2019_2022": {
+    "2019": 3114524.497287671,
+    "2020": 2881180.7617213116,
+    "2021": 2857643.3414520547,
+    "2022": 3204791.3196986304
+  },
+  "seasonality": {
+    "month_index": {
+      "1": 0.602,
+      "2": 0.819,
+      "3": 1.172,
+      "4": 1.522,
+      "5": 1.525,
+      "6": 1.483,
+      "7": 1.08,
+      "8": 1.016,
+      "9": 0.876,
+      "10": 0.762,
+      "11": 0.588,
+      "12": 0.555
+    },
+    "dow_index": [
+      1.008,
+      1.038,
+      1.09,
+      1.055,
+      0.945,
+      0.911,
+      0.951
+    ],
+    "dom_index_last": 1.783755408555166,
+    "dom_index_min": 0.6402118516600395,
+    "aug_odd": 0.7820567048620323,
+    "aug_even": 1.2495217929898152
+  },
+  "promo_table": [
+    {
+      "Chương trình": "Spring Sale",
+      "Cửa sổ": "18/03 → 17/04",
+      "Tần suất": "Hằng năm",
+      "Phạm vi": "Tất cả",
+      "Giảm": "12%",
+      "Dòng đơn dùng KM (%)": 88.831,
+      "Giá bán / giá niêm yết": 0.88,
+      "COGS / Revenue trong cửa sổ": 0.896
+    },
+    {
+      "Chương trình": "Mid-Year Sale",
+      "Cửa sổ": "23/06 → 22/07",
+      "Tần suất": "Hằng năm",
+      "Phạm vi": "Tất cả",
+      "Giảm": "18%",
+      "Dòng đơn dùng KM (%)": 86.75,
+      "Giá bán / giá niêm yết": 0.82,
+      "COGS / Revenue trong cửa sổ": 0.949
+    },
+    {
+      "Chương trình": "Fall Launch",
+      "Cửa sổ": "30/08 → 01/10",
+      "Tần suất": "Hằng năm",
+      "Phạm vi": "Tất cả",
+      "Giảm": "10%",
+      "Dòng đơn dùng KM (%)": 85.192,
+      "Giá bán / giá niêm yết": 0.9,
+      "COGS / Revenue trong cửa sổ": 0.91
+    },
+    {
+      "Chương trình": "Year-End Sale",
+      "Cửa sổ": "18/11 → 02/01",
+      "Tần suất": "Hằng năm",
+      "Phạm vi": "Tất cả",
+      "Giảm": "20%",
+      "Dòng đơn dùng KM (%)": 96.19,
+      "Giá bán / giá niêm yết": 0.8,
+      "COGS / Revenue trong cửa sổ": 0.984
+    },
+    {
+      "Chương trình": "Urban Blowout",
+      "Cửa sổ": "30/07 → 02/09",
+      "Tần suất": "Năm lẻ",
+      "Phạm vi": "Streetwear",
+      "Giảm": "50 (cố định)",
+      "Dòng đơn dùng KM (%)": 55.845,
+      "Giá bán / giá niêm yết": 0.5,
+      "COGS / Revenue trong cửa sổ": 1.289
+    },
+    {
+      "Chương trình": "Rural Special",
+      "Cửa sổ": "30/01 → 01/03",
+      "Tần suất": "Năm lẻ",
+      "Phạm vi": "Outdoor",
+      "Giảm": "15%",
+      "Dòng đơn dùng KM (%)": 39.606,
+      "Giá bán / giá niêm yết": 0.85,
+      "COGS / Revenue trong cửa sổ": 0.818
+    }
+  ],
+  "base_cogs_ratio_no_promo": 0.8006452916759583,
+  "tet_week_index": 1.0878486807503613,
+  "holiday_index": {
+    "Tết Dương lịch 01/01": 1.622414173358079,
+    "30/04": 1.791248858749047,
+    "01/05": 1.6841926258153894,
+    "02/09": 0.8721607854114386,
+    "11/11": 1.0500706260070634,
+    "12/12": 0.957029208477296
+  },
+  "cogs_ratio_by_year": {
+    "2013": 0.8846,
+    "2014": 0.8412,
+    "2015": 0.8812,
+    "2016": 0.846,
+    "2017": 0.8866,
+    "2018": 0.8336,
+    "2019": 0.8842,
+    "2020": 0.8403,
+    "2021": 0.9023,
+    "2022": 0.8723
+  },
+  "cogs_ratio_nopromo_by_year": {
+    "2012": 0.7923,
+    "2013": 0.7967,
+    "2014": 0.7973,
+    "2015": 0.7966,
+    "2016": 0.8045,
+    "2017": 0.8017,
+    "2018": 0.7936,
+    "2019": 0.7961,
+    "2020": 0.7961,
+    "2021": 0.8119,
+    "2022": 0.8262
+  },
+  "eta2": {
+    "Web: nguồn traffic chính": 0.001,
+    "Web: bounce rate": 0.003,
+    "Web: thời lượng phiên": 0.004,
+    "Ngày lễ cố định": 0.006,
+    "Tuần Tết": 0.008,
+    "Thứ trong tuần": 0.011,
+    "Số KM đang chạy": 0.015,
+    "Tỷ lệ dòng đơn dùng KM": 0.02,
+    "Giá bán / giá niêm yết (TB ngày)": 0.174,
+    "Mức giảm giá đang chạy": 0.184,
+    "Số ngày đến cuối tháng": 0.196,
+    "Vị trí quanh ranh giới tháng": 0.201,
+    "Ngày trong tháng": 0.209,
+    "Web: page views": 0.34,
+    "Web: sessions": 0.389,
+    "Tháng": 0.432,
+    "Tháng × năm lẻ/chẵn": 0.451,
+    "Ngày trong năm (20 nhóm)": 0.48,
+    "Số lượng sản phẩm bán": 0.828,
+    "Số đơn hàng trong ngày": 0.846
+  },
+  "sessions_lag_corr": {
+    "0": 0.6147546512579125,
+    "7": 0.6037489209234868,
+    "364": 0.6180436078053053,
+    "548": -0.5379573306685281
+  },
+  "eta2_month_parity_x_edge": 0.7882295518676367,
+  "category_share_2022": {
+    "Streetwear": 83.8,
+    "Outdoor": 9.0,
+    "Casual": 4.6,
+    "GenZ": 2.5
+  },
+  "region_share_2022": {
+    "East": 46.7,
+    "Central": 32.7,
+    "West": 20.6
+  },
+  "monthly_corr_rev_stockout": 0.1921609634437211
+}

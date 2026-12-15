@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Log huấn luyện tự sinh
+catboost_info/
+
+# Cache dự báo thô của 02_backtest.py (tái tạo được)
+outputs/preds/_raw.pkl
+
+# IDE / hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
