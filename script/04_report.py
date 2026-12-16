@@ -1,6 +1,6 @@
-"""Step 4: the single pipeline report (problem, EDA, strategy, data split, features, models, explainability, forecast, limits).
+"""Step 4: the single pipeline report (problem, data quality, EDA, strategy, data split, features, models, explainability, forecast, limits).
 
-Reads outputs/eda_sections.json (01_eda.py) and the artefacts of 02_backtest.py and 03_final_forecast.py,
+Reads outputs/quality_sections.json (01b_quality.py), outputs/eda_sections.json (01_eda.py) and the artefacts of 02_backtest.py and 03_final_forecast.py,
 and writes one paged, interactive file: reports/pipeline_report.html.
 """
 from __future__ import annotations
@@ -64,6 +64,7 @@ def main():
     naive_h = row("Revenue", "naive_1y")
     B = {}
     E = json.loads((OUT / "eda_sections.json").read_text(encoding="utf-8"))
+    Q = json.loads((OUT / "quality_sections.json").read_text(encoding="utf-8"))
 
     # ---------------------------------------------------------------- 1. summary
     members = ", ".join(m.upper() if m != "lgb_cat" else "LightGBM by category" for m in R["top3"])
@@ -87,7 +88,7 @@ Compared with the “same day last year” naive, holdout RMSE drops by {(1 - hR
 (fold F3: nRMSE ≈ {wR.loc[R['final'], 'F3']:.2f}). The 80% band in this report does <u>not</u> cover a structural-break scenario.</li>
 </ul>"""
     body += note("<b>The test set has no labels.</b> <code>sample_submission.csv</code> only contains placeholder values, so “testing on the test set” here means "
-                 "a sanity check of the forecast (<a href='#forecast/results'>Final model &amp; forecast page</a>). True accuracy is estimated with the last-548-day holdout and a rolling-origin backtest.", warn=True)
+                 "a sanity check of the forecast (<a href='#forecast/results'>Final Model &amp; Forecast page</a>). True accuracy is estimated with the last-548-day holdout and a rolling-origin backtest.", warn=True)
     B["summary"] = body
 
     # ---------------------------------------------------------------- 2. validation design
@@ -423,7 +424,7 @@ do not exist for the forecast period, so they are excluded from the start (<a hr
     ])
     B["metrics"] = table_html(mdef) + note(
         "<b>The official competition metric has not been confirmed.</b> The pipeline selects models by nRMSE (equivalent to RMSE after per-fold normalisation) and reports all the other metrics "
-        "so that the choice can be revisited quickly if the criterion differs (<a href='#limitations'>Limitations page</a>).", warn=True)
+        "so that the choice can be revisited quickly if the criterion differs (<a href='#limitations'>Limitations &amp; Notes page</a>).", warn=True)
 
     # ---------------------------------------------------------------- page 4: strategy
     lvR = levels[(levels.target == "Revenue") & (levels.kind == "history")].set_index("year").level
@@ -471,14 +472,15 @@ The within-year shape is stable → a model can learn it; the base level changes
     fam_t = pd.DataFrame(rows)
     B["model_groups"] = ("<p>Five groups of models are run on the same folds, with the same features and the same metrics, so that the final choice rests on evidence rather than on preconceptions about algorithms.</p>"
                      + table_html(fam_t, {"Models": ".0f", "nRMSE CV": ".3f", "nRMSE holdout": ".3f"}, highlight=int(fam_t["nRMSE CV"].idxmin()))
-                     + '<p>Configuration of each model and detailed results: <a href="#models">Models &amp; results page</a>.</p>')
+                     + '<p>Configuration of each model and detailed results: <a href="#models">Models &amp; Results page</a>.</p>')
     B["workflow"] = """<div class="flow">
+<div class="step"><b>Data Quality</b><span><code>01b_quality.py</code> — completeness, duplicates, valid ranges, foreign keys, date order, outliers.</span></div>
 <div class="step"><b>EDA</b><span><code>01_eda.py</code> — data reconciliation, seasonality, promotions, Tet, the 2019 break.</span></div>
 <div class="step"><b>Known-in-advance features</b><span><code>common.py</code> — calendar, position in month, promo calendar projected into the future.</span></div>
 <div class="step"><b>Rolling-origin backtest</b><span><code>02_backtest.py</code> — 5 forecast origins × 548 days, every model, LightGBM tuning.</span></div>
 <div class="step"><b>Model selection</b><span>Mean nRMSE over the CV folds; the holdout is for evaluation only.</span></div>
 <div class="step"><b>Retraining &amp; forecast</b><span><code>03_final_forecast.py</code> — all data up to 2022-12-31 → <code>submission.csv</code>, SHAP.</span></div>
-<div class="step"><b>Report</b><span><code>04_report.py</code> — combines the EDA and the model results into this file.</span></div>
+<div class="step"><b>Report</b><span><code>04_report.py</code> — combines the quality checks, the EDA and the model results into this file.</span></div>
 </div>"""
 
     # ---------------------------------------------------------------- page 5: data split
@@ -551,7 +553,7 @@ the date and of the promo calendar (which repeats every year and can be projecte
     B["fe_list"] = ("<p>The Mean |SHAP| column is the feature's mean absolute contribution in the LightGBM member (unit: shape index; 0.10 ≈ shifts the forecast by 10% of the base level). "
                     "The per-program promotion features are merged into three template rows, where |SHAP| is the sum over 6 features.</p>"
                     + table_html(ftab, {"Mean |SHAP|": ".3f"})
-                    + '<p>Full importance analysis (permutation, gain, by group): <a href="#explainability">Model explainability page</a>.</p>')
+                    + '<p>Full importance analysis (permutation, gain, by group): <a href="#explainability">Model Explainability page</a>.</p>')
 
     pref = [("fy_", "Annual Fourier (sin/cos, order 6)", "Smooth within-year seasonality"), ("m_", "Month dummies", "Jumps between months that Fourier cannot capture"),
             ("edge_", "Position dummies around the month boundary", "End-of-month / start-of-month peaks"), ("dow_", "Day-of-week dummies", "Weekly cycle"),
@@ -716,55 +718,62 @@ the holdout confirms it with nRMSE {hR.nRMSE:.3f} and MAPE {hR.MAPE:.1f}% (<a hr
     B["members"] = fig_html(fm_) + f"""<ul><li>The three members learn the same structure: the gap between the highest and lowest member has a median of {sp.median():.1f}% of the daily forecast
 (90% quantile: {sp.quantile(0.9):.1f}%). The largest disagreements are on the start/end-of-month peak days and at the boundaries of promos.</li>
 <li>This agreement is <b>not</b> a measure of certainty: all three share one extrapolated base level, so if the base level is wrong, all three are wrong together
-(<a href="#limitations">Limitations page</a>).</li></ul>"""
+(<a href="#limitations">Limitations &amp; Notes page</a>).</li></ul>"""
 
     # ================================================================ assemble
-    cards = [("problem", "Problem", "What is forecast, outputs, metrics"), ("eda", "Data &amp; EDA", "Data sources, seasonality, promotions, the 2019 break"),
-             ("strategy", "Modelling strategy", "From EDA findings to the hybrid design"), ("data-split", "Data split", "Train, CV folds, holdout, test"),
-             ("features", "Feature Engineering", f"{len(TREE_FEATURES)} known-in-advance features"), ("models", "Models &amp; results", f"{len(cat_def)} models, train – CV – holdout"),
-             ("explainability", "Model explainability", "SHAP, permutation, decomposition"), ("forecast", "Final model &amp; forecast", "Final recipe, 548-day forecast"),
-             ("limitations", "Limitations", "Assumptions and points to note")]
+    cards = [("problem", "Problem Statement", "What is forecast, outputs, metrics"), ("quality", "Data &amp; Quality", "Data sources, reconciliation, quality checks"),
+             ("eda", "Exploratory Data Analysis", "Seasonality, promotions, Tet, the 2019 break"),
+             ("strategy", "Modelling Strategy", "From EDA findings to the hybrid design"), ("data-split", "Data Split", "Train, CV folds, holdout, test"),
+             ("features", "Feature Engineering", f"{len(TREE_FEATURES)} known-in-advance features"), ("models", "Models &amp; Results", f"{len(cat_def)} models, train – CV – holdout"),
+             ("explainability", "Model Explainability", "SHAP, permutation, decomposition"), ("forecast", "Final Model &amp; Forecast", "Final recipe, 548-day forecast"),
+             ("limitations", "Limitations &amp; Notes", "Assumptions and points to note")]
     road = '<div class="cards">' + "".join(f'<a class="pcard" href="#{i}"><b>{t}</b><span>{d}</span></a>' for i, t, d in cards) + "</div>"
 
     pages = [
-        dict(id="summary", nav="Executive summary", title="Executive summary",
+        dict(id="summary", nav="Executive Summary", title="Executive Summary",
              lead="Main results of the whole pipeline that forecasts daily Revenue and COGS for the next 548 days.",
-             sections=[("results", "Main results", B["summary"]), ("contents", "Report contents", road)]),
-        dict(id="problem", nav="Problem", title="What is the problem?",
+             sections=[("results", "Main Results", B["summary"]), ("contents", "Report Contents", road)]),
+        dict(id="problem", nav="Problem Statement", title="What Is the Problem?",
              lead="What is forecast, for which period, under which constraints, and how accuracy is measured.",
-             sections=[("overview", "Problem overview", E["problem"]), ("outputs", "Outputs and constraints", B["outputs"]), ("metrics", "Evaluation metrics", B["metrics"])]),
-        dict(id="eda", nav="Data & EDA", title="Input data and EDA results",
-             lead="The data tables, the reconciliation checks, and the revenue patterns that determine the model design.",
-             sections=[("data", "Input data", E["data"]), ("reconciliation", "Reconciliation", E["recon"]), ("series", "Revenue &amp; COGS series", E["series"]),
-                       ("seasonality", "Seasonality", E["season"]), ("promotions", "Promotions", E["promo"]), ("tet", "Tet &amp; holidays", E["tet"]),
-                       ("cogs", "COGS &amp; margin", E["cogs"]), ("correlation", "Correlation", E["corr"]), ("break", "The 2019 break", E["break"]),
-                       ("operations", "Operational data", E["ops"])]),
-        dict(id="strategy", nav="Modelling strategy", title="Modelling strategy after the EDA",
+             sections=[("overview", "Problem Overview", E["problem"]), ("outputs", "Outputs and Constraints", B["outputs"]), ("metrics", "Evaluation Metrics", B["metrics"])]),
+        dict(id="quality", nav="Data & Quality", title="Input Data and Data Quality",
+             lead="The 13 input files, how they reconcile with the target, and the quality checks run before any modelling.",
+             sections=[("data", "Input Data", E["data"]), ("quality-summary", "Quality Summary", Q["summary"]),
+                       ("completeness", "Completeness &amp; Uniqueness", Q["completeness"]), ("checks", "Quality Checks", Q["checks"]),
+                       ("reconciliation", "Reconciliation with the Target", E["recon"]), ("outliers", "Outliers in Revenue", Q["outliers"]),
+                       ("verdict", "Verdict", Q["verdict"])]),
+        dict(id="eda", nav="Exploratory Data Analysis", title="Exploratory Data Analysis",
+             lead="The revenue and cost patterns (trend, seasonality, promotions, Tet, the 2019 break) that determine the model design.",
+             sections=[("series", "Revenue &amp; COGS Series", E["series"]),
+                       ("seasonality", "Seasonality", E["season"]), ("promotions", "Promotions", E["promo"]), ("tet", "Tet &amp; Holidays", E["tet"]),
+                       ("cogs", "COGS &amp; Margin", E["cogs"]), ("correlation", "Correlation", E["corr"]), ("break", "The 2019 Break", E["break"]),
+                       ("operations", "Operational Data", E["ops"])]),
+        dict(id="strategy", nav="Modelling Strategy", title="Modelling Strategy after the EDA",
              lead="Each EDA finding leads to a design decision; the result is a hybrid base level × shape model.",
-             sections=[("from-eda", "From findings to decisions", E["conc"]), ("core-idea", "Core idea: separate base level and shape", B["core_idea"]),
-                       ("model-groups", "Model groups tested", B["model_groups"]), ("workflow", "Workflow", B["workflow"])]),
-        dict(id="data-split", nav="Data split", title="Data split: training – hold-out – testing",
+             sections=[("from-eda", "From Findings to Decisions", E["conc"]), ("core-idea", "Core Idea: Separate Base Level and Shape", B["core_idea"]),
+                       ("model-groups", "Model Groups Tested", B["model_groups"]), ("workflow", "Workflow", B["workflow"])]),
+        dict(id="data-split", nav="Data Split", title="Data Split: Training – Hold-out – Testing",
              lead="The rolling-origin backtest reproduces the real problem: train up to an origin date, then forecast 548 days in one go.",
-             sections=[("diagram", "Data split diagram", B["split_diagram"]), ("folds", "Fold details", B["folds"]), ("leakage", "Preventing data leakage", B["leakage"])]),
+             sections=[("diagram", "Data Split Diagram", B["split_diagram"]), ("folds", "Fold Details", B["folds"]), ("leakage", "Preventing Data Leakage", B["leakage"])]),
         dict(id="features", nav="Feature Engineering", title="Feature Engineering",
              lead="All features are known in advance: calendar, position in month, Tet, and the promo calendar projected into the future.",
-             sections=[("principle", "Principle", B["fe_tiles"]), ("list", "Feature list", B["fe_list"]), ("linear-design", "Linear design matrix", B["fe_linear"]),
-                       ("promo-calendar", "Promo calendar projection", B["fe_promo"]), ("examples", "Example values", B["fe_examples"]), ("target", "Target transformation", B["fe_target"]),
-                       ("excluded", "Excluded features", B["fe_excluded"])]),
-        dict(id="models", nav="Models & results", title="Models, training results and hold-out diagnostics",
+             sections=[("principle", "Principle", B["fe_tiles"]), ("list", "Feature List", B["fe_list"]), ("linear-design", "Linear Design Matrix", B["fe_linear"]),
+                       ("promo-calendar", "Promo Calendar Projection", B["fe_promo"]), ("examples", "Example Values", B["fe_examples"]), ("target", "Target Transformation", B["fe_target"]),
+                       ("excluded", "Excluded Features", B["fe_excluded"])]),
+        dict(id="models", nav="Models & Results", title="Models, Training Results and Hold-out Diagnostics",
              lead="Model catalogue, ranking by fold, train – CV – holdout results of each model, and error diagnostics of the selected model.",
-             sections=[("catalogue", "Model catalogue", B["catalogue"]), ("leaderboard", "Leaderboard", B["leaderboard"]), ("details", "Results per model", B["details"]),
-                       ("overfit", "Train – CV – Holdout", B["overfit"]), ("base-level", "Base level &amp; tuning", B["base_level"]),
-                       ("holdout", "Holdout diagnostics", B["holdout"]), ("cogs", "COGS forecast", B["cogs"])]),
-        dict(id="explainability", nav="Model explainability", title="Feature importance and explainability",
+             sections=[("catalogue", "Model Catalogue", B["catalogue"]), ("leaderboard", "Leaderboard", B["leaderboard"]), ("details", "Results per Model", B["details"]),
+                       ("overfit", "Train – CV – Holdout", B["overfit"]), ("base-level", "Base Level &amp; Tuning", B["base_level"]),
+                       ("holdout", "Holdout Diagnostics", B["holdout"]), ("cogs", "COGS Forecast", B["cogs"])]),
+        dict(id="explainability", nav="Model Explainability", title="Feature Importance and Explainability",
              lead="Which features the model relies on, in which direction each one pushes the forecast, and how the forecast decomposes.",
-             sections=[("importance", "Feature importance", B["ex_imp"]), ("effects", "How features act", B["ex_dep"]),
-                       ("decomposition", "Forecast decomposition", B["ex_decomp"])]),
-        dict(id="forecast", nav="Final model & forecast", title="Final model and future forecast",
+             sections=[("importance", "Feature Importance", B["ex_imp"]), ("effects", "How Features Act", B["ex_dep"]),
+                       ("decomposition", "Forecast Decomposition", B["ex_decomp"])]),
+        dict(id="forecast", nav="Final Model & Forecast", title="Final Model and Future Forecast",
              lead=f"The final recipe, how far the members agree, and the forecast for {TEST_START.date()} → {TEST_END.date()}.",
-             sections=[("recipe", "Final recipe", B["recipe"]), ("members", "Ensemble members", B["members"]),
-                       ("results", "Forecast and sanity checks", B["forecast"])]),
-        dict(id="limitations", nav="Limitations & notes", title="Limitations and points to note",
+             sections=[("recipe", "Final Recipe", B["recipe"]), ("members", "Ensemble Members", B["members"]),
+                       ("results", "Forecast and Sanity Checks", B["forecast"])]),
+        dict(id="limitations", nav="Limitations & Notes", title="Limitations and Points to Note",
              lead="The assumptions behind the figures in this report, and when they stop holding.",
              sections=[("", "", B["limitations"])]),
     ]
