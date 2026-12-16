@@ -2,7 +2,7 @@
 
 Company-level forecast of **Revenue** and **COGS** for each of 548 days, from 2023-01-01 to 2024-07-01, based on history from 2012-07-04 to 2022-12-31 (3,833 days).
 
-The pipeline has 4 steps that run in sequence. The final results are the submission file [submission/submission.csv](submission/submission.csv) and an interactive HTML report, [reports/pipeline_report.html](reports/pipeline_report.html), which covers every step from the problem statement to the limits of the model.
+The pipeline has 4 steps that run in sequence. The final results are the submission file [submission/submission.csv](submission/submission.csv) and an interactive HTML report, [reports/pipeline_report.html](reports/pipeline_report.html), which covers every step from the problem statement to the limits of the model. A Vietnamese copy is at [reports/pipeline_report_VN.html](reports/pipeline_report_VN.html).
 
 ## Key results
 
@@ -71,10 +71,12 @@ The models directly use only `sales.csv`, `promotions.csv` and revenue by catego
 
 | File | Role |
 |---|---|
+| [01b_quality.py](script/01b_quality.py) | Step 1b: data quality checks on all 13 files (missing values, duplicates, valid ranges, foreign keys, date order, Revenue outliers) |
 | [01_eda.py](script/01_eda.py) | Step 1: load and reconcile the data; analyse trend, seasonality, Tet, promotions and categories |
 | [02_backtest.py](script/02_backtest.py) | Step 2: train 17 models on 5 folds, score them and select the model |
 | [03_final_forecast.py](script/03_final_forecast.py) | Step 3: retrain on all data, forecast, and write the submission file and the model explanation data |
-| [04_report.py](script/04_report.py) | Step 4: build the 10-page HTML report from the results of the three steps above |
+| [04_report.py](script/04_report.py) | Step 4: build the 11-page HTML report from the results of the steps above |
+| [05_report_vi.py](script/05_report_vi.py) | Translate the finished report into Vietnamese using the dictionary [i18n/report_vi.json](script/i18n/report_vi.json); `--missing` lists text that has no translation yet |
 | [common.py](script/common.py) | Shared code: paths, data loading, feature creation, metrics, colour palette |
 | [models.py](script/models.py) | Model definitions and `run_all`, which runs all of them on one fold |
 | [report.py](script/report.py) | HTML builder: CSS, paging, tables, metric tiles, Plotly chart layout |
@@ -83,6 +85,8 @@ The models directly use only `sales.csv`, `promotions.csv` and revenue by catego
 
 | File | Written by | Contents |
 |---|---|---|
+| [quality_facts.json](outputs/quality_facts.json) | 01b | Quality check counts (passed, warnings, failures, outlier days) |
+| [quality_sections.json](outputs/quality_sections.json) | 01b | HTML content of the Data & Quality sections, used by the report |
 | [eda_facts.json](outputs/eda_facts.json) | 01 | EDA figures |
 | [eda_sections.json](outputs/eda_sections.json) | 01 | HTML content of the EDA sections, used by the report |
 | [category_daily.csv](outputs/category_daily.csv) | 01 | Revenue and COGS by day × category |
@@ -102,7 +106,8 @@ The models directly use only `sales.csv`, `promotions.csv` and revenue by catego
 
 | File | Contents |
 |---|---|
-| [reports/pipeline_report.html](reports/pipeline_report.html) | Self-contained 10-page interactive report (open it directly in a browser, no network needed) |
+| [reports/pipeline_report.html](reports/pipeline_report.html) | Self-contained 11-page interactive report (open it directly in a browser, no network needed) |
+| [reports/pipeline_report_VN.html](reports/pipeline_report_VN.html) | Vietnamese copy of the same report |
 | [submission/sample_submission.csv](submission/sample_submission.csv) | Sample file supplied with the task |
 | [submission/submission.csv](submission/submission.csv) | **Submission file**: 548 rows with columns Date, Revenue, COGS |
 
@@ -115,30 +120,33 @@ pip install -r requirements.txt
 
 cd script
 python 01_eda.py              # tens of seconds
+python 01b_quality.py         # data quality checks, tens of seconds
 python 02_backtest.py         # slowest step: trains every model on 5 folds
 python 03_final_forecast.py
 python 04_report.py           # writes reports/pipeline_report.html
+python 05_report_vi.py        # writes reports/pipeline_report_VN.html
 ```
 
 - Run the steps in this order: each one reads the previous steps' results from `outputs/`.
 - `python 02_backtest.py --reuse` repeats model selection from `outputs/preds/_raw.pkl` without retraining.
-- If you change only the text or look of the report, rerun just `04_report.py`.
+- If you change only the text or look of the report, rerun just `04_report.py` and then `05_report_vi.py`. New or changed English text stays in English in the Vietnamese copy until it is added to `script/i18n/report_vi.json` (`python 05_report_vi.py --missing` lists it).
 - On Windows, if the console reports an encoding error when printing special characters, set `PYTHONIOENCODING=utf-8` before running.
 
 ## Report
 
-[pipeline_report.html](reports/pipeline_report.html) has 10 pages. Move between them with the sidebar or the ← → keys:
+[pipeline_report.html](reports/pipeline_report.html) has 11 pages. Move between them with the sidebar or the ← → keys:
 
-1. Executive summary
-2. Problem
-3. Data & EDA
-4. Modelling strategy
-5. Data split
-6. Feature Engineering
-7. Models & results
-8. Model explainability
-9. Final model & forecast
-10. Limitations & notes
+1. Executive Summary
+2. Problem Statement
+3. Data & Quality
+4. Exploratory Data Analysis
+5. Modelling Strategy
+6. Data Split
+7. Feature Engineering
+8. Models & Results
+9. Model Explainability
+10. Final Model & Forecast
+11. Limitations & Notes
 
 ## Limits to know about
 
@@ -147,4 +155,4 @@ python 04_report.py           # writes reports/pipeline_report.html
 - The future promotion calendar is an assumption, projected from programmes that recurred in the past.
 - The 80% band is an empirical band from backtest errors, not a statistical confidence interval.
 
-See page 10 of the report for details.
+See page 11 of the report for details.
